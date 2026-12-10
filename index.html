@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f3">
+  <title>真心话垃圾站</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module" src="./board.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 1c.8 7.1 3.9 10.2 11 11-7.1.8-10.2 3.9-11 11C11.2 15.9 8.1 12.8 1 12 8.1 11.2 11.2 8.1 12 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8m-8 4h8m-8 4h4"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9" r="1.2"/><path d="m4 17 4.5-4.5 3 3 4-5 4.5 5"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m5 15-1 5 5-1L20 8l-4-4ZM14 6l4 4"/></symbol>
+    <symbol id="center" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="share-icon" viewBox="0 0 24 24"><path d="M8 10h-3v10h14V10h-3M12 14V3m-4 4 4-4 4 4"/></symbol>
+  </svg>
+  <div id="viewport" class="viewport" aria-label="可拖动和缩放的留言画布">
+    <div id="world" class="world">
+      <div class="intro">
+        <div class="eyebrow"><span></span> THE UNSAID PROJECT <span></span></div>
+        <h1>真心话垃圾站<svg aria-hidden="true"><use href="#star"></use></svg></h1>
+        <p>把没说出口的话，留在这里。</p>
+      </div>
+      <div id="cards" class="cards" aria-label="留言纸卡">
+        <div class="sample-row">
+          <article class="paper sample paper-left star-paper">
+            <small>来自垃圾站</small>
+            <p>阿星，其实我没有觉得你多余</p>
+          </article>
+          <article class="paper sample paper-right star-paper">
+            <small>这里可以匿名</small>
+            <p>妈妈，我真的好累</p>
+          </article>
+          <article class="paper sample sample-photo" aria-label="样张，夜空下的星星">
+            <div class="night"><svg aria-hidden="true"><use href="#star"></use></svg></div><p>没说出去的话也会发光。</p>
+          </article>
+          <article class="paper sample sample-ink" aria-label="样张，手写星星">
+            <span class="tape"></span><svg aria-hidden="true"><use href="#star"></use></svg><p>收到一颗星星</p>
+          </article>
+          <div class="prompt"><span>✳</span> 在下方选一种方式，贴上你的真心话。</div>
+        </div>
+        <div id="entry-grid" class="entry-grid"></div>
+        <button id="more" class="more" hidden>加载更早的留言</button>
+      </div>
+    </div>
+  </div>
+  <header class="masthead">
+    <div class="wordmark"><span class="logo"><svg aria-hidden="true"><use href="#star"></use></svg></span><div>真心话垃圾站<small>TRUTH STATION</small></div></div>
+    <div class="header-actions">
+      <button type="button" id="share-btn" class="recenter" aria-label="分享留言板"><svg aria-hidden="true"><use href="#share-icon"></use></svg>分享</button>
+      <button type="button" id="center-btn" class="recenter" aria-label="回到中心"><svg aria-hidden="true"><use href="#center"></use></svg><span>回到中心</span></button>
+    </div>
+  </header>
+  <div class="bottom">
+    <div class="zoom" aria-label="画布缩放"><button type="button" id="zoom-out" aria-label="缩小">−</button><output id="zoom-label">100%</output><button type="button" id="zoom-in" aria-label="放大">+</button></div>
+    <nav class="toolbar" aria-label="发留言">
+      <button type="button" data-kind="text"><svg aria-hidden="true"><use href="#note"></use></svg>写字条</button>
+      <button type="button" data-kind="photo"><svg aria-hidden="true"><use href="#photo"></use></svg>贴照片</button>
+      <button type="button" data-kind="ink"><svg aria-hidden="true"><use href="#pen"></use></svg>手写</button>
+    </nav>
+    <span id="board-status" class="board-status" role="status">正在读取留言…</span>
+  </div>
+  <dialog id="composer" aria-labelledby="composer-title">
+    <form id="entry-form">
+      <header class="dialog-head"><h2 id="composer-title"></h2><button type="button" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#close"></use></svg></button></header>
+      <div id="photo-controls" hidden>
+        <input type="file" id="file" accept="image/*" hidden>
+        <button type="button" id="pick" class="picker"><svg aria-hidden="true"><use href="#photo"></use></svg><span>从相册选照片</span></button>
+        <img id="photo-preview" alt="待投递的照片" hidden>
+      </div>
+      <div id="ink-controls" hidden>
+        <canvas id="ink" width="720" height="432" aria-label="手写区域，支持手指、触控笔和鼠标"></canvas>
+        <div class="ink-tools">
+          <label>墨色 <input id="ink-color" type="color" value="#26272a"></label>
+          <label>粗细 <input id="ink-width" type="range" min="2" max="24" value="6"></label>
+          <button type="button" id="eraser" aria-pressed="false">橡皮</button>
+          <button type="button" id="undo">撤销</button>
+          <button type="button" id="redo">重做</button>
+        </div>
+      </div>
+      <label class="field" id="message-field"><span id="message-label">留言</span><textarea id="message" maxlength="600" rows="4" placeholder="想说什么，就写在这里。"></textarea></label>
+      <label class="field"><span>署名 <small>可留空</small></span><input id="name" maxlength="16" placeholder="匿名"></label>
+      <fieldset class="color-row"><legend>纸张颜色</legend><div id="paper-colors"></div></fieldset>
+      <p class="audience-note">发布后，拿到链接的人都能看到。</p>
+      <p id="form-status" role="status" class="form-status" hidden></p>
+      <button id="publish" type="submit" class="send"><svg aria-hidden="true"><use href="#star"></use></svg> 贴到留言板</button>
+    </form>
+  </dialog>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <header class="dialog-head"><h2 id="reader-title"></h2><button type="button" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#close"></use></svg></button></header>
+    <img id="reader-img" alt="" hidden><p id="reader-text"></p><time id="reader-date"></time>
+  </dialog>
+  <dialog id="share" class="share" aria-labelledby="share-title">
+    <header class="dialog-head"><h2 id="share-title">分享留言板</h2><button type="button" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#close"></use></svg></button></header>
+    <p>复制网址，和同学分享同一面留言板。</p>
+    <button type="button" id="copy-share" class="send">复制链接</button>
+    <input id="share-link" type="url" aria-label="留言板链接" readonly hidden>
+  </dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>
